@@ -1,4 +1,4 @@
-import { open, phraseBits, fromB64url, toB64url } from './crypto.js';
+import { open, openFile, openFileMeta, formatBytes, phraseBits, fromB64url, toB64url } from './crypto.js';
 
 const $ = (id) => document.getElementById(id);
 const show = (which) => {
@@ -8,8 +8,8 @@ const show = (which) => {
 const id = location.pathname.split('/')[2] || '';
 const linkKey = location.hash.slice(1);
 
-
 let meta = null;
+let file = null; // { info from reveal, name, type, bits }
 
 async function init() {
   if (!/^[A-Za-z0-9_-]{22}$/.test(id) || !/^[A-Za-z0-9_-]{43}$/.test(linkKey)) return show('gone');
@@ -25,6 +25,7 @@ async function init() {
     $('sealed-text').textContent = 'When you reveal it, it is decrypted in your browser and one view is used up. Have somewhere ready to save it.';
   }
   $('phrase-field').hidden = !meta.hasPhrase;
+  $('has-file').hidden = !meta.hasFile;
   show('sealed');
   (meta.hasPhrase ? $('phrase') : $('reveal')).focus();
 }
@@ -60,7 +61,21 @@ $('reveal').addEventListener('click', async () => {
     }
     if (!res.ok) return show('gone');
     const data = await res.json();
-    $('secret').textContent = await open(data, linkKey, bits);
+    const text = await open(data, linkKey, bits);
+    $('secret').textContent = text;
+    $('secret').hidden = !text;
+    $('copy').hidden = !text;
+    if (data.file) {
+      const { name, type } = await openFileMeta(data.file, linkKey, bits);
+      file = { info: data.file, name, type, bits };
+      $('fname').textContent = name;
+      $('fsize').textContent = `${formatBytes(data.file.size - 16)} · decrypted in your browser`;
+      $('filecard').hidden = false;
+      if (data.viewsLeft === 0) {
+        $('open-tag').textContent = 'REVEALED · FILE DELETED AFTER DOWNLOAD';
+        $('open-note').textContent = 'Download the file now. It can be downloaded once, within 10 minutes.';
+      }
+    }
     // The key is no longer needed in the address bar; drop it from history.
     history.replaceState(null, '', location.pathname);
     if (data.viewsLeft > 0) {
@@ -68,13 +83,40 @@ $('reveal').addEventListener('click', async () => {
       $('open-note').textContent = 'Save it somewhere now. Each reveal uses up a view.';
     }
     show('open');
-    $('copy').focus();
+    (text ? $('copy') : $('download')).focus();
   } catch {
     // Decryption failed: the link key is wrong or incomplete.
     show('gone');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Reveal secret';
+  }
+});
+
+$('download').addEventListener('click', async () => {
+  const btn = $('download');
+  if (!file) return;
+  btn.disabled = true;
+  btn.textContent = 'Downloading…';
+  try {
+    const res = await fetch(`/api/secrets/${id}/file?t=${file.info.token}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('gone');
+    const bytes = await openFile(await res.arrayBuffer(), file.info, linkKey, file.bits);
+    // Saved as a generic download so the browser never renders it inline.
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name.replace(/[\/:*?"<>|\u0000-\u001f]/g, '_') || 'file';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    btn.textContent = 'Downloaded';
+    $('fsize').textContent = `${formatBytes(bytes.byteLength)} · saved, and the download link is used up`;
+  } catch {
+    btn.disabled = false;
+    btn.textContent = 'Download file';
+    $('fsize').textContent = 'The file could not be downloaded. Its link may have expired.';
   }
 });
 
