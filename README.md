@@ -20,4 +20,4 @@ Every post is also served as Markdown at `/slug.md`, and the site publishes `/ll
 
 ## Deploy
 
-Cloudflare Workers Builds deploys on every push to `master`: build command `npm run build`, deploy command `npx wrangler deploy` (see `wrangler.jsonc`).
+Cloudflare Workers Builds deploys on every push to `main`: build command `npm run build`, deploy command `npx wrangler deploy` (see `wrangler.jsonc`).
