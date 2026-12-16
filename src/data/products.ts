@@ -11,8 +11,8 @@ export interface Product {
 // Shown in this order on the home page and /products/.
 export const products: Product[] = [
   { name: 'JobPilot', mono: 'JP', url: 'https://jobpilot.io', logo: '/assets/img/products/jobpilot.svg', description: 'Job scheduling for field service companies.' },
-  { name: 'Ring Studio', mono: 'RS', description: 'A cloud phone system for small teams: web dialer, desktop and iOS apps, and call widgets for Wix and Shopify.' },
-  { name: 'HelpPilot', mono: 'HP', hidden: true, description: '' },
+  { name: 'Ring Studio', mono: 'RS', url: 'https://ringstudio.io', logo: '/assets/img/products/ringstudio.svg', description: 'A cloud phone system for small teams: web dialer, desktop and iOS apps, and call widgets for Wix and Shopify.' },
+  { name: 'HelpPilot', mono: 'HP', url: 'https://helppilot.io', logo: '/assets/img/products/helppilot.svg', description: 'Live chat, a shared inbox and a knowledge base for small SaaS teams. The AI answers first and hands off to your team when it can\'t help.' },
   { name: 'Anticipated I/O', mono: 'A', url: 'https://anticipated.io', logo: '/assets/img/products/anticipated.svg', description: 'Schedule millions of time-based events and get a message to your app when each one fires.' },
   { name: 'Six Degrees', mono: '6°', url: 'https://getsixdegrees.com', logo: '/assets/img/products/sixdegrees.svg', description: 'A daily word puzzle: find the hidden thread that connects a set of phrases.' },
   { name: 'Point Wars', mono: 'PW', url: 'https://pointwars.com', logo: '/assets/img/products/pointwars.svg', description: 'Log wins, losses and scores across any game, with stats, leaderboards and rivalries.' },
