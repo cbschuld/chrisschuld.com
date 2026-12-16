@@ -16,5 +16,8 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SecretStore"] }],
   "observability": { "enabled": false },
-  "previews": {}
+  // Preview builds get their own copy of the Durable Object namespace.
+  "previews": {
+    "durable_objects": { "bindings": [{ "name": "SECRETS", "class_name": "SecretStore" }] }
+  }
 }
