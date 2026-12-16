@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Someone sent you a secret · PassThePass</title>
+  <meta name="description" content="A one-time secret sent with PassThePass.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/reveal.js"></script>
+</head>
+<body>
+  <header class="top narrow">
+    <a class="brand" href="/">passthepass<span>.</span></a>
+    <a class="by" href="https://chrisschuld.com/">a free tool by Chris Schuld →</a>
+  </header>
+
+  <main class="reveal">
+    <div class="panel">
+      <div id="loading" class="stack"><span class="tag">CHECKING LINK…</span></div>
+
+      <div id="sealed" class="stack" hidden>
+        <span class="tag">SOMEONE SENT YOU A SECRET</span>
+        <h1 id="sealed-title">This can only be opened once.</h1>
+        <p id="sealed-text">When you reveal it, it is decrypted in your browser and deleted from the server. Have somewhere ready to save it.</p>
+        <div class="field" id="phrase-field" hidden>
+          <label for="phrase">Passphrase</label>
+          <input id="phrase" type="password" placeholder="The sender told you this separately" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="error" id="error" role="alert" hidden></p>
+        <div class="row"><button class="btn" id="reveal" type="button">Reveal secret</button></div>
+      </div>
+
+      <div id="open" class="stack" hidden>
+        <span class="tag warn" id="open-tag">REVEALED · DELETED FROM SERVER</span>
+        <div class="box big" id="secret"></div>
+        <div class="row">
+          <button class="btn small" id="copy" type="button">Copy</button>
+          <a class="btn small ghost" href="/">Send one back</a>
+        </div>
+        <p id="open-note">Refreshing this page will not bring it back.</p>
+      </div>
+
+      <div id="gone" class="stack" hidden>
+        <span class="tag">NOTHING HERE</span>
+        <h1>This secret is gone.</h1>
+        <p>It was already opened, it expired, or the link is incomplete. Ask the sender for a new one.</p>
+        <div class="row"><a class="btn small ghost" href="/">Send a secret</a></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>AES-256-GCM in your browser</span><span>Nothing readable stored</span><span>No tracking</span>
+    <span class="grow"></span><a href="/#how">How it works</a>
+  </footer>
+</body>
+</html>
