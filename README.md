@@ -20,4 +20,4 @@ Every post is also served as Markdown at `/slug.md`, and the site publishes `/ll
 
 ## Deploy
 
-Cloudflare Workers Builds deploys on every push to `main`: build command `npm run build`, deploy command `npx wrangler deploy` (see `wrangler.jsonc`).
+The `chrisschuld-com` Worker in the Aztec Software Cloudflare account is connected to this repo through Workers Builds. Every push to `main` deploys to production (build command `npm run build`, deploy command `npx wrangler deploy`, see `wrangler.jsonc`), and every other branch or pull request gets its own preview URL.
