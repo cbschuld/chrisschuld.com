@@ -20,9 +20,9 @@
     <section class="create">
       <div class="intro">
         <h1>Send a secret that burns after reading.</h1>
-        <p>Your text is encrypted in this browser before it leaves. The key lives only in the link, so the server stores a blob it cannot read.</p>
+        <p>Your text and files are encrypted in this browser before they leave. The key lives only in the link, so the server stores a blob it cannot read.</p>
         <ol class="steps">
-          <li><b>01</b><span>Paste a password, API key or note.</span></li>
+          <li><b>01</b><span>Paste a password or note, or drop in a file up to 25 MB.</span></li>
           <li><b>02</b><span>Pick when it expires and how many views.</span></li>
           <li><b>03</b><span>Send the link. Once it is opened, it is gone.</span></li>
         </ol>
@@ -32,8 +32,20 @@
         <div id="compose" class="stack">
           <div class="field">
             <label for="secret">Secret</label>
-            <textarea id="secret" rows="5" placeholder="Paste the password or note here" spellcheck="false" maxlength="10000" required></textarea>
+            <textarea id="secret" rows="4" placeholder="Paste the password or note here" spellcheck="false" maxlength="10000"></textarea>
             <span class="count" id="count">0 / 10,000</span>
+          </div>
+          <div class="field">
+            <span class="label" id="file-label">File <span class="hint">(optional, up to 25 MB)</span></span>
+            <label class="drop" id="drop" for="file">
+              <input type="file" id="file" class="sr-only" aria-labelledby="file-label">
+              <span><b>Choose a file</b> or drop it here</span>
+            </label>
+            <div class="filecard" id="filecard" hidden>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              <div class="fileinfo"><span class="fname" id="fname"></span><span class="fsize" id="fsize"></span></div>
+              <button class="btn text" id="unfile" type="button">Remove</button>
+            </div>
           </div>
           <fieldset class="field">
             <legend>Expires after</legend>
@@ -76,10 +88,10 @@
     <section class="how" id="how">
       <h2>How it works</h2>
       <ol>
-        <li>Your browser makes a random 256-bit key and encrypts the text with AES-256-GCM.</li>
+        <li>Your browser makes a random 256-bit key and encrypts the text, and any file with its name, using AES-256-GCM.</li>
         <li>Only the ciphertext goes to the server, which keeps it until it expires or runs out of views.</li>
         <li>The key is added to the link after the <code>#</code>. Browsers never send that part to a server.</li>
-        <li>The recipient presses Reveal. The server hands over the ciphertext and deletes it, and their browser decrypts it.</li>
+        <li>The recipient presses Reveal. The server hands over the ciphertext and deletes it, and their browser decrypts it. A file can be downloaded once per reveal.</li>
         <li>With a passphrase, the key also depends on a word you share some other way, so the link alone is not enough.</li>
       </ol>
     </section>

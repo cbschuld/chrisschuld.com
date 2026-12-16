@@ -20,7 +20,7 @@ export const products: Product[] = [
   { name: 'CreateID', mono: 'ID', url: 'https://createid.net', logo: '/assets/img/products/createid.svg', description: 'Generate unique identifiers instantly.' },
   { name: 'ShowMyInfo', mono: 'SM', url: 'https://showmyinfo.net', logo: '/assets/img/products/showmyinfo.svg', description: 'See what the web sees about you.' },
   { name: 'imgbt', mono: 'im', url: 'https://imgbt.com', logo: '/assets/img/products/imgbt.svg', description: 'Upload, transform and deliver images, PDFs and files from 300+ edge nodes with zero egress fees.' },
-  { name: 'PassThePass', mono: 'PP', url: 'https://passthepass.chrisschuld.com', description: 'Send a password or note through a one-time link that burns after reading.' },
+  { name: 'PassThePass', mono: 'PP', url: 'https://passthepass.chrisschuld.com', description: 'Send a password, note or file through a one-time link that burns after reading.' },
 ];
 
 export const visibleProducts = products.filter((p) => !p.hidden);

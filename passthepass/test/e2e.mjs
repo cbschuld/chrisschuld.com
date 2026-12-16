@@ -18,9 +18,10 @@ async function step(name, fn) {
   }
 }
 
-async function create(page, { secret = SECRET, views = '1', expires = '1d', phrase = '' } = {}) {
+async function create(page, { secret = SECRET, views = '1', expires = '1d', phrase = '', file = null } = {}) {
   await page.goto(BASE + '/');
   await page.fill('#secret', secret);
+  if (file) await page.setInputFiles('#file', file);
   await page.click(`label[for="v${views}"]`);
   await page.click(`label[for="e${expires}"]`);
   if (phrase) await page.fill('#phrase', phrase);
@@ -29,8 +30,30 @@ async function create(page, { secret = SECRET, views = '1', expires = '1d', phra
   return (await page.textContent('#link')).trim();
 }
 
+const FILE = {
+  name: 'vpn-config-acme.ovpn',
+  mimeType: 'application/x-openvpn-profile',
+  buffer: Buffer.from(Array.from({ length: 2_500_000 }, (_, i) => (i * 7919) % 251)),
+};
+
+async function revealAndDownload(ctx, link) {
+  const r = await ctx.newPage();
+  await r.goto(link);
+  await r.waitForSelector('#sealed:not([hidden])');
+  assert.equal(await r.isVisible('#has-file'), true, 'sealed page says there is a file');
+  await r.click('#reveal');
+  await r.waitForSelector('#open:not([hidden])');
+  assert.equal(await r.textContent('#fname'), FILE.name);
+  const [dl] = await Promise.all([r.waitForEvent('download'), r.click('#download')]);
+  assert.equal(dl.suggestedFilename(), FILE.name);
+  const path = await dl.path();
+  const { readFileSync } = await import('node:fs');
+  assert.ok(readFileSync(path).equals(FILE.buffer), 'downloaded bytes match the original');
+  return r;
+}
+
 const browser = await chromium.launch();
-const ctx = await browser.newContext();
+const ctx = await browser.newContext({ acceptDownloads: true });
 const page = await ctx.newPage();
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -142,6 +165,66 @@ await step('security headers on pages and API', async () => {
     assert.equal(res.headers.get('referrer-policy'), 'no-referrer', path);
   }
   assert.equal((await fetch(BASE + '/s/AAAAAAAAAAAAAAAAAAAAAA')).headers.get('cache-control'), 'no-store');
+});
+
+await step('file: encrypted round trip, then the file and secret are gone', async () => {
+  const link = await create(page, { file: FILE });
+  const id = new URL(link).pathname.split('/')[2];
+  const r = await revealAndDownload(ctx, link);
+  assert.equal(await r.textContent('#secret'), SECRET);
+  // The download token was single use and this was the last view: everything is deleted.
+  const again = await ctx.newPage();
+  await again.goto(link);
+  await again.waitForSelector('#gone:not([hidden])');
+  assert.equal((await fetch(`${BASE}/api/secrets/${id}`)).status, 404);
+});
+
+await step('file: download token works once', async () => {
+  const link = await create(page, { file: FILE, views: '3' });
+  const id = new URL(link).pathname.split('/')[2];
+  const res = await fetch(`${BASE}/api/secrets/${id}/reveal`, { method: 'POST', body: '{}' });
+  const { file } = await res.json();
+  const first = await fetch(`${BASE}/api/secrets/${id}/file?t=${file.token}`);
+  assert.equal(first.status, 200);
+  const body = new Uint8Array(await first.arrayBuffer());
+  assert.equal(body.byteLength, FILE.buffer.length + 16, 'server holds ciphertext, not the file');
+  assert.ok(!Buffer.from(body).subarray(0, 64).equals(FILE.buffer.subarray(0, 64)), 'stored bytes are not plaintext');
+  assert.equal((await fetch(`${BASE}/api/secrets/${id}/file?t=${file.token}`)).status, 404);
+  assert.equal((await fetch(`${BASE}/api/secrets/${id}`)).status, 200, 'other views remain');
+  await revealAndDownload(ctx, link);
+});
+
+await step('file only, no text, with a passphrase', async () => {
+  const link = await create(page, { secret: '', file: FILE, phrase: 'blue door' });
+  const r = await ctx.newPage();
+  await r.goto(link);
+  await r.waitForSelector('#phrase-field:not([hidden])');
+  await r.fill('#phrase', 'blue door');
+  await r.click('#reveal');
+  await r.waitForSelector('#open:not([hidden])');
+  assert.equal(await r.isVisible('#secret'), false, 'empty text box is hidden');
+  const [dl] = await Promise.all([r.waitForEvent('download'), r.click('#download')]);
+  const { readFileSync } = await import('node:fs');
+  assert.ok(readFileSync(await dl.path()).equals(FILE.buffer));
+});
+
+await step('file: over 25 MB is refused in the page and by the API', async () => {
+  await page.goto(BASE + '/');
+  await page.setInputFiles('#file', { name: 'big.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(25 * 1024 * 1024 + 1) });
+  await page.waitForSelector('#error:not([hidden])');
+  assert.match(await page.textContent('#error'), /limit is 25 MB/);
+  const post = (file) => fetch(`${BASE}/api/secrets`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ct: 'abcd', iv: 'abcd', expires: '1d', views: 1, file }) });
+  assert.equal((await post({ size: 25 * 1024 * 1024 + 17, iv: 'a', meta: 'b', metaIv: 'c' })).status, 400);
+  // Declared size must match what is uploaded, and a pending upload cannot be revealed.
+  const res = await post({ size: 100, iv: 'a', meta: 'b', metaIv: 'c' });
+  const { id, uploadToken } = await res.json();
+  assert.equal((await fetch(`${BASE}/api/secrets/${id}`)).status, 404, 'not visible until uploaded');
+  const put = (body, token = uploadToken) => fetch(`${BASE}/api/secrets/${id}/file`, { method: 'PUT', headers: { 'X-Upload-Token': token }, body });
+  assert.equal((await put(new Uint8Array(101))).status, 400);
+  assert.equal((await put(new Uint8Array(100), 'A'.repeat(22))).status, 404, 'wrong upload token');
+  assert.equal((await put(new Uint8Array(100))).status, 200);
+  assert.equal((await put(new Uint8Array(100))).status, 404, 'upload works once');
+  assert.equal((await fetch(`${BASE}/api/secrets/${id}`)).status, 200);
 });
 
 await step('no console errors', async () => {

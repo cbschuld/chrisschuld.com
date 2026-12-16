@@ -24,6 +24,7 @@
         <span class="tag">SOMEONE SENT YOU A SECRET</span>
         <h1 id="sealed-title">This can only be opened once.</h1>
         <p id="sealed-text">When you reveal it, it is decrypted in your browser and deleted from the server. Have somewhere ready to save it.</p>
+        <p class="hasfile" id="has-file" hidden>It includes a file. You can download it once after you reveal.</p>
         <div class="field" id="phrase-field" hidden>
           <label for="phrase">Passphrase</label>
           <input id="phrase" type="password" placeholder="The sender told you this separately" autocomplete="off" spellcheck="false">
@@ -35,8 +36,13 @@
       <div id="open" class="stack" hidden>
         <span class="tag warn" id="open-tag">REVEALED · DELETED FROM SERVER</span>
         <div class="box big" id="secret"></div>
+        <div class="filecard" id="filecard" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <div class="fileinfo"><span class="fname" id="fname"></span><span class="fsize" id="fsize"></span></div>
+          <button class="btn small" id="download" type="button">Download file</button>
+        </div>
         <div class="row">
-          <button class="btn small" id="copy" type="button">Copy</button>
+          <button class="btn small ghost" id="copy" type="button">Copy</button>
           <a class="btn small ghost" href="/">Send one back</a>
         </div>
         <p id="open-note">Refreshing this page will not bring it back.</p>
