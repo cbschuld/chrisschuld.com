@@ -1,0 +1,23 @@
+{
+  // PassThePass: one-time encrypted secret links at passthepass.chrisschuld.com.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "passthepass",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "SECRETS", "class_name": "SecretStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SecretStore"] }],
+  "observability": { "enabled": false },
+  // Preview builds get their own copy of the Durable Object namespace.
+  "previews": {
+    "durable_objects": { "bindings": [{ "name": "SECRETS", "class_name": "SecretStore" }] }
+  }
+}
