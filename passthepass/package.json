@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "build": "echo \"No build step: public/ is served as-is\"",
     "test": "node test/e2e.mjs",
     "deploy": "wrangler deploy"
   },
