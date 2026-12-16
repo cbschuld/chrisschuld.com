@@ -50,6 +50,12 @@ const ogImage = new URL(image, SITE.url).href;
     gtag('js', new Date());
     gtag('config', id);
   </script>
+  <script is:inline>
+    // The old Jekyll site installed an offline service worker; remove any that remain.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()));
+    }
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
