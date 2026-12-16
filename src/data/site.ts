@@ -1,7 +1,7 @@
 export const SITE = {
   url: 'https://chrisschuld.com',
   title: 'Chris Schuld',
-  tagline: 'I used to build software. Now I have robots for that.',
+  tagline: 'I used to build software by hand. Now I build it with an army of robots.',
   description:
     'Chris Schuld builds software products and writes field notes on AWS, TypeScript, Home Assistant, Linux and building software businesses.',
   email: 'chris@chrisschuld.com',

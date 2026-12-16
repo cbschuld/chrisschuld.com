@@ -44,7 +44,7 @@ img { max-width: 100%; height: auto; }
 
 /* Hero */
 .hero { padding-top: 96px; padding-bottom: 112px; }
-.hero h1 { margin: 0; font-family: var(--display); font-size: clamp(42px, 8vw, 104px); line-height: 0.96; letter-spacing: -0.05em; font-weight: 800; }
+.hero h1 { margin: 0; font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height: 1; letter-spacing: -0.05em; font-weight: 800; }
 .hero-row { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-end; }
 .hero-row p { margin: 0; flex: 1 1 480px; font-size: 22px; line-height: 1.5; color: var(--on-dark-muted); }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
