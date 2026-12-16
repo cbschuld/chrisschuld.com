@@ -1,0 +1,15 @@
+---
+import type { Post } from '../lib/posts';
+interface Props { posts: Post[]; showYear?: boolean }
+const { posts } = Astro.props;
+---
+<ul class="post-list">
+  {posts.map((p) => (
+    <li>
+      <a href={p.url}>
+        <span class="when">{p.date.toISOString().slice(0, 10)}</span>
+        <span class="t">{p.data.title}</span>
+      </a>
+    </li>
+  ))}
+</ul>

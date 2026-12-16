@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductList from '../components/ProductList.astro';
+import Contact from '../components/Contact.astro';
+import { visibleProducts } from '../data/products';
+import { openSource } from '../data/opensource';
+---
+<Base title="Products" description="Software products and open source projects by Chris Schuld.">
+  <div class="wrap page-head">
+    <h1>Things I've made<span class="dot">.</span></h1>
+    <p>Products, apps and tools, plus the open source bits that fell out of building them.</p>
+  </div>
+  <section class="wrap section" style="padding-top: 24px"><ProductList items={visibleProducts} /></section>
+  <section class="wrap section">
+    <div class="section-head"><h2>Open source</h2><a class="more" href="https://github.com/cbschuld">GitHub →</a></div>
+    <div class="products">
+      {openSource.map((o) => (
+        <a class="product" href={o.github}>
+          <span class="product-body">
+            <h3 class="product-name">{o.name}</h3>
+            <p class="product-desc">{o.description}</p>
+            <span class="product-link">{o.github.replace('https://', '')} →</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <Contact />
+</Base>

@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, groupBy, slugify, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const cats = groupBy(await getPosts(), (p) => p.data.categories);
+  return [...cats].map(([name, posts]) => ({ params: { category: slugify(name) }, props: { name, posts } }));
+}
+const { name, posts } = Astro.props as { name: string; posts: Post[] };
+---
+<Base title={`${name} articles`} description={`${posts.length} articles by Chris Schuld about ${name}.`}>
+  <div class="wrap page-head">
+    <p class="kicker"><a href="/categories/">Topics</a></p>
+    <h1>{name}<span class="dot">.</span></h1>
+    <p>{posts.length} {posts.length === 1 ? 'article' : 'articles'}.</p>
+  </div>
+  <div class="wrap"><PostList posts={posts} /></div>
+</Base>

@@ -1,0 +1,14 @@
+---
+import { SITE } from '../data/site';
+---
+<section id="contact" class="wrap section">
+  <div class="contact">
+    <div style="flex: 1 1 480px; min-width: 0">
+      <h2>Want something built<span class="dot">?</span></h2>
+      <p>A product idea, a stuck project, or a team that needs to move faster. Tell me about it and let's talk.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; flex: 0 1 320px">
+      <a class="btn btn-dark" style="text-align: center; font-size: 17px" href={`mailto:${SITE.email}?subject=Let's%20build%20something`}>{SITE.email}</a>
+    </div>
+  </div>
+</section>

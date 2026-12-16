@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const projects = await getCollection('projects');
+---
+<Base title="Projects" description="Project write-ups by Chris Schuld.">
+  <div class="wrap page-head"><h1>Projects<span class="dot">.</span></h1><p>Longer write-ups. For everything else, see <a class="more" href="/products/">products</a>.</p></div>
+  <div class="wrap"><ul class="post-list">{projects.map((p) => <li><a href={`/projects/${p.id}/`}><span class="t">{p.data.title}</span></a></li>)}</ul></div>
+</Base>

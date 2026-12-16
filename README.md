@@ -1,24 +1,23 @@
 # chrisschuld.com
 
-Based on the [Chirpy Starter]((https://img.shields.io/gem/v/jekyll-theme-chirpy))
+Personal site of Chris Schuld. Built with [Astro](https://astro.build) and served from Cloudflare Workers static assets.
 
-## Usage
-
-Please see the [theme's docs](https://github.com/cotes2020/jekyll-theme-chirpy#documentation).
-
-### Run Locally
+## Run locally
 
 ```sh
-docker compose up
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # static site in dist/
+npm run preview    # serves dist/ through Wrangler, with _redirects and _headers
+npm run check:urls # confirms every URL from the old Jekyll site still resolves
 ```
 
-The site will be available at `http://localhost:4000` with live reload on port `35729`.
+## Writing
 
-### 3rd Parties
+Posts live in `src/content/posts/YYYY/YYYY-MM-DD-slug.md` and publish at `/slug/`. Front matter: `title`, `description`, `categories` (list), `tags` (space separated or list), and optional `redirect_from` for old URLs, which become 301s in `dist/_redirects`. Products are in `src/data/products.ts`.
 
-[Google Search Console](https://search.google.com/search-console)
-[Bing Webmaster Tools](https://www.bing.com/webmasters)
+Every post is also served as Markdown at `/slug.md`, and the site publishes `/llms.txt` and `/llms-full.txt` for AI assistants.
 
-## License
+## Deploy
 
-This work is published under [MIT][mit] License.
+Cloudflare Workers Builds deploys on every push to `master`: build command `npm run build`, deploy command `npx wrangler deploy` (see `wrangler.jsonc`).

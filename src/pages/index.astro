@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductList from '../components/ProductList.astro';
+import Contact from '../components/Contact.astro';
+import { visibleProducts } from '../data/products';
+import { getPosts, TOPICS, postsInTopic, slugify } from '../lib/posts';
+import { SITE } from '../data/site';
+
+const posts = await getPosts();
+// Home page picks: the three newest posts in each topic.
+const topics = TOPICS.map((t) => {
+  const list = postsInTopic(posts, t.match);
+  return { ...t, count: list.length, posts: list.slice(0, 3), href: `/categories/${slugify(t.match[0])}/` };
+});
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Chris Schuld',
+    url: SITE.url,
+    image: `${SITE.url}/assets/img/chris-schuld.webp`,
+    jobTitle: 'Software builder',
+    address: { '@type': 'PostalAddress', addressLocality: 'Chandler', addressRegion: 'AZ', addressCountry: 'US' },
+    alumniOf: 'Arizona State University',
+    sameAs: [SITE.github, SITE.x],
+  },
+  ...visibleProducts.filter((p) => p.url).map((p) => ({
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: p.name,
+    url: p.url,
+    description: p.description,
+    applicationCategory: 'WebApplication',
+    author: { '@type': 'Person', name: 'Chris Schuld', url: SITE.url },
+  })),
+];
+---
+<Base jsonLd={jsonLd}>
+  <div slot="hero" class="wrap hero">
+    <h1>I used to build software<span class="dot">.</span><br /><span class="dot">Now I have robots for that.</span></h1>
+    <div class="hero-row">
+      <p>Chris Schuld, Chandler, Arizona. I have a bunch of things out in the world and a pile of notes from building them. Take a look around.</p>
+      <div class="btns">
+        <a class="btn btn-accent" href="#built">See what's out there</a>
+        <a class="btn btn-ghost" href="#writing">Read the notes</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="built" class="wrap section" style="padding-top: 96px">
+    <div class="section-head"><h2>Things I've made</h2></div>
+    <ProductList items={visibleProducts} />
+  </section>
+
+  <section id="writing" class="wrap section">
+    <div class="section-head">
+      <h2>Writing</h2>
+      <a class="more" href="/blog/">All {posts.length} articles →</a>
+    </div>
+    <div class="topics">
+      {topics.map((t) => (
+        <div class="topic">
+          <a class="topic-head" href={t.href}><h3>{t.name}</h3><span class="count">{t.count}</span></a>
+          {t.posts.map((p) => <a class="post-link" href={p.url}>{p.data.title}</a>)}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Contact />
+</Base>

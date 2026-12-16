@@ -1,0 +1,23 @@
+---
+import type { Product } from '../data/products';
+interface Props { items: Product[] }
+const { items } = Astro.props;
+const host = (u: string) => new URL(u).host;
+---
+<div class="products">
+  {items.map((p) => {
+    const Tag = p.url ? 'a' : 'div';
+    return (
+      <Tag class="product" href={p.url}>
+        <span class="product-mark" aria-hidden="true">
+          {p.logo ? <img src={p.logo} alt="" width="48" height="48" loading="lazy" /> : p.mono}
+        </span>
+        <span class="product-body">
+          <h3 class="product-name">{p.name}</h3>
+          <p class="product-desc">{p.description}</p>
+          {p.url && <span class="product-link">{host(p.url)} →</span>}
+        </span>
+      </Tag>
+    );
+  })}
+</div>
