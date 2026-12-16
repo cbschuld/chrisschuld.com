@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import { render } from 'astro:content';
+import { getPosts, fmtDate, readingMinutes, slugify, type Post } from '../lib/posts';
+import { SITE } from '../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post, all: posts } }));
+}
+
+const { post, all } = Astro.props as { post: Post; all: Post[] };
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const minutes = readingMinutes(post.body);
+const related = all
+  .filter((p) => p.slug !== post.slug && p.data.categories.some((c) => post.data.categories.includes(c)))
+  .slice(0, 3);
+const mdUrl = `/${post.slug}.md`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.date.toISOString(),
+    dateModified: (post.updated ?? post.date).toISOString(),
+    author: { '@type': 'Person', name: 'Chris Schuld', url: SITE.url },
+    mainEntityOfPage: `${SITE.url}${post.url}`,
+    keywords: post.data.tags.join(', '),
+  },
+];
+---
+<Base title={post.data.title} description={post.data.description} type="article" jsonLd={jsonLd} markdownUrl={mdUrl}>
+  <div class="wrap article-wrap">
+    <article class="article">
+      <p class="kicker">{[...post.data.categories, fmtDate(post.date), `${minutes} min read`].join(' · ')}</p>
+      <h1>{post.data.title}</h1>
+      {post.data.description && <p class="lede">{post.data.description}</p>}
+      <div class="byline">
+        <span style="font-weight: 600">Chris Schuld</span>
+        {post.updated && <span style="color: var(--subtle)">Updated {fmtDate(post.updated)}</span>}
+        <span class="grow"></span>
+        <a class="tool" href={mdUrl}>View as .md</a>
+        <button class="tool" type="button" data-copy-md={mdUrl}>Copy for your AI</button>
+      </div>
+      {post.hasAffiliateLinks && (
+        <p class="disclosure">Some links in this post are Amazon affiliate links. As an Amazon Associate I earn from qualifying purchases, at no extra cost to you.</p>
+      )}
+      <div class="prose"><Content /></div>
+
+      {post.data.tags.length > 0 && (
+        <div class="chips" style="margin-top: 40px">
+          {post.data.tags.map((t) => <a class="chip" href={`/tags/${slugify(t)}/`}>#{t}</a>)}
+        </div>
+      )}
+
+      {related.length > 0 && (
+        <section class="related">
+          <div class="section-head"><h2 style="font-size: 24px">Keep reading</h2></div>
+          <div class="related-grid">{related.map((p) => <a href={p.url}>{p.data.title}</a>)}</div>
+        </section>
+      )}
+
+      <section class="comments">
+        <script
+          src="https://giscus.app/client.js"
+          data-repo={SITE.giscus.repo}
+          data-repo-id={SITE.giscus.repoId}
+          data-category={SITE.giscus.category}
+          data-category-id={SITE.giscus.categoryId}
+          data-mapping="pathname"
+          data-reactions-enabled="1"
+          data-input-position="bottom"
+          data-theme="light"
+          data-lang="en"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async></script>
+      </section>
+    </article>
+
+    {toc.length > 2 && (
+      <aside class="article-side">
+        <nav class="toc" aria-label="On this page">
+          <p>ON THIS PAGE</p>
+          <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      </aside>
+    )}
+  </div>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-md]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const text = await (await fetch(b.dataset.copyMd!)).text();
+        await navigator.clipboard.writeText(text);
+        const label = b.textContent;
+        b.textContent = 'Copied';
+        setTimeout(() => (b.textContent = label), 1600);
+      });
+    });
+  </script>
+</Base>

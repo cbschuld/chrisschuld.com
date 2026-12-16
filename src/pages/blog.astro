@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts, groupBy, slugify } from '../lib/posts';
+
+const posts = await getPosts();
+const byYear = [...groupBy(posts, (p) => [String(p.year)])];
+const cats = [...groupBy(posts, (p) => p.data.categories)].sort((a, b) => b[1].length - a[1].length);
+---
+<Base title="Writing" description={`All ${posts.length} articles by Chris Schuld on AWS, Home Assistant, Docker, Linux and building software.`}>
+  <div class="wrap page-head">
+    <h1>Writing<span class="dot">.</span></h1>
+    <p>{posts.length} articles since 2007. Fixes I needed, written down so you don't have to figure them out twice.</p>
+    <div class="chips">{cats.map(([c, list]) => <a class="chip" href={`/categories/${slugify(c)}/`}>{c} <span class="count">{list.length}</span></a>)}</div>
+  </div>
+  <div class="wrap">
+    {byYear.map(([year, list]) => (<><h2 class="year">{year}</h2><PostList posts={list} /></>))}
+  </div>
+</Base>

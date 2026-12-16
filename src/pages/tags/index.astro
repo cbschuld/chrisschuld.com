@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, groupBy, slugify } from '../../lib/posts';
+const tags = [...groupBy(await getPosts(), (p) => p.data.tags)].sort((a, b) => a[0].localeCompare(b[0]));
+---
+<Base title="Tags" description="Every tag used on chrisschuld.com.">
+  <div class="wrap page-head"><h1>Tags<span class="dot">.</span></h1></div>
+  <div class="wrap"><div class="chips">{tags.map(([t, l]) => <a class="chip" href={`/tags/${slugify(t)}/`}>#{t} <span class="count">{l.length}</span></a>)}</div></div>
+</Base>

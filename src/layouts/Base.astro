@@ -1,0 +1,86 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>[];
+  markdownUrl?: string;
+  dark?: boolean;
+}
+
+const { title, description = SITE.description, image = '/assets/img/social-preview.png', type = 'website', jsonLd = [], markdownUrl } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.title}` : `${SITE.title}: ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogImage = new URL(image, SITE.url).href;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={title ?? SITE.title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:site_name" content={SITE.title} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@cbschuld" />
+  <meta name="google-site-verification" content={SITE.googleVerification} />
+  <meta name="msvalidate.01" content={SITE.bingVerification} />
+  <meta name="theme-color" content="#14121a" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicons/favicon-32x32.png" />
+  <link rel="apple-touch-icon" href="/assets/img/favicons/apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/feed.xml" />
+  {markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} />}
+  <link rel="sitemap" href="/sitemap.xml" />
+  {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+  <script async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.ga4}`}></script>
+  <script is:inline define:vars={{ id: SITE.ga4 }}>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', id);
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <nav class="wrap nav" aria-label="Main">
+      <a class="brand" href="/">chris schuld<span class="dot">.</span></a>
+      <div class="nav-links">
+        <a href="/products/">Products</a>
+        <a href="/blog/">Writing</a>
+        <a href="/about/">About</a>
+        <a class="pill" href="/#contact">Let's talk</a>
+      </div>
+    </nav>
+    <slot name="hero" />
+  </header>
+  <main id="main">
+    <slot />
+  </main>
+  <footer class="site-foot">
+    <div class="wrap foot">
+      <div class="foot-about">
+        <p class="foot-title">Discovered programming in elementary school<span class="dot">.</span> Never really stopped<span class="dot">.</span></p>
+        <p>Computer Systems Engineering at ASU, then Intel, then a bootstrapped startup, an exit, and now leadership roles and a lot of tinkering.</p>
+        <p>I used to get excited about C++, Python, PHP, Go, TypeScript, React, Node, AWS and Cloudflare. Now you can pick exactly what you need for the job, go fast and have fun.</p>
+      </div>
+      <div class="foot-links">
+        <div><a href={SITE.github}>GitHub</a><a href={SITE.x}>X / Twitter</a><a href={`mailto:${SITE.email}`}>Email</a></div>
+        <div><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/about/#affiliate-disclosure">Affiliate disclosure</a></div>
+      </div>
+    </div>
+    <div class="wrap foot-legal">© {new Date().getFullYear()} Chris Schuld. As an Amazon Associate I earn from qualifying purchases.</div>
+  </footer>
+</body>
+</html>
