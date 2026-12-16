@@ -8,5 +8,8 @@
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  // Lets Workers Builds publish a preview URL for every non-production branch
+  // (deploy command for those branches is `npx wrangler preview`).
+  "previews": {}
 }
